@@ -85,17 +85,17 @@ Garment factories often struggle with fragmented spreadsheets, oversold warehous
       <sub>Split-screen brand layout with isolated Customer Demo access</sub><br /><br />
       <img src="./docs/screenshots/tiraz-client-login.png" alt="TIRAZ Client Login Portal" width="100%" />
     </td>
-    <td align="center" width="50%">
-      <strong>TIRAZ Client Onboarding — Registration</strong><br />
-      <sub>Client account registration with validation and password toggles</sub><br /><br />
-      <img src="./docs/screenshots/tiraz-client-register.png" alt="TIRAZ Client Registration Portal" width="100%" />
-    </td>
-  </tr>
-  <tr>
     <td colspan="2" align="center">
       <strong>TIRAZ Factory Control Center — Staff Sign In</strong><br />
       <sub>Dedicated staff authentication portal with read-only Staff Demo access and server-enforced RBAC</sub><br /><br />
       <img src="./docs/screenshots/tiraz-staff-login.png" alt="TIRAZ Factory Staff Login Portal" width="75%" />
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <strong>TIRAZ Homepage — Design Showcase</strong><br />
+      <sub>A complete visual concept of the TIRAZ clothing factory website, featuring premium collections, advanced manufacturing, leather craftsmanship, quality testing, core services, and brand storytelling.</sub><br /><br />
+      <img src="./docs/screenshots/TIRAZ-Homepage-Design-Concept.png" alt="TIRAZ Factory Staff Login Portal" width="75%" />
     </td>
   </tr>
 </table>
