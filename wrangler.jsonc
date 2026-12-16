@@ -1,0 +1,28 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "z7-clothes-factory",
+  "main": "server/src/worker.js",
+  "compatibility_date": "2026-08-04",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/uploads/*"]
+  },
+  "vars": {
+    "NODE_ENV": "production",
+    "COOKIE_SECURE": "true",
+    "JWT_EXPIRES_IN": "8h",
+    "USE_NEON_ADAPTER": "true"
+  }
+  // Optional: Uncomment after creating a free-tier R2 bucket (10 GB/mo free):
+  //   npx wrangler r2 bucket create z7-clothes-factory-media
+  // "r2_buckets": [
+  //   {
+  //     "binding": "MEDIA_BUCKET",
+  //     "bucket_name": "z7-clothes-factory-media"
+  //   }
+  // ]
+}

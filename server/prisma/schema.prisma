@@ -1,0 +1,723 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// ENUMS
+// ============================================================================
+
+enum RoleCode {
+  SUPER_ADMIN
+  INVENTORY_MANAGER
+  SALES_MANAGER
+  PRODUCTION_MANAGER
+  QUALITY_INSPECTOR
+  DELIVERY_MANAGER
+  CUSTOMER
+}
+
+enum ProductStatus {
+  ACTIVE
+  DRAFT
+  ARCHIVED
+}
+
+enum VariantStatus {
+  ACTIVE
+  INACTIVE
+  ARCHIVED
+}
+
+enum InventoryTxType {
+  STOCK_IN
+  STOCK_OUT
+  ADJUSTMENT
+  RESERVATION
+  RELEASE
+  FULFILLMENT
+  RETURN
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PROCESSING
+  QUALITY_CHECK
+  READY_FOR_DELIVERY
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  RETURNED
+}
+
+enum PaymentStatus {
+  UNPAID
+  PAID
+  PARTIAL
+  REFUNDED
+}
+
+enum ManufacturingRequestStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  QUOTATION_SENT
+  AWAITING_CUSTOMER_APPROVAL
+  APPROVED
+  REJECTED
+  IN_PRODUCTION
+  QUALITY_CHECK
+  COMPLETED
+  DELIVERED
+  CANCELLED
+}
+
+enum QuotationStatus {
+  DRAFT
+  SENT
+  ACCEPTED
+  REJECTED
+  EXPIRED
+}
+
+enum ProductionStage {
+  PLANNING
+  MATERIAL_PREPARATION
+  CUTTING
+  SEWING
+  FINISHING
+  QUALITY_INSPECTION
+  COMPLETED
+}
+
+enum ProductionStatus {
+  SCHEDULED
+  IN_PROGRESS
+  DELAYED
+  ON_HOLD
+  COMPLETED
+  CANCELLED
+}
+
+enum ProductionPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+enum StageStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  BLOCKED
+}
+
+enum InspectionOutcome {
+  PASSED
+  FAILED
+  REQUIRES_REWORK
+}
+
+enum ReworkStatus {
+  NONE
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum DeliveryStatus {
+  PENDING
+  PREPARING
+  DISPATCHED
+  IN_TRANSIT
+  OUT_FOR_DELIVERY
+  DELIVERED
+  FAILED
+  RETURNED
+}
+
+enum NotificationSeverity {
+  INFO
+  WARNING
+  CRITICAL
+}
+
+// ============================================================================
+// USERS, ROLES & CUSTOMERS
+// ============================================================================
+
+model Role {
+  id          Int      @id @default(autoincrement())
+  code        RoleCode @unique
+  name        String
+  description String?
+  permissions Json     @default("[]")
+  users       User[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  passwordHash String
+  fullName     String
+  phone        String?
+  isActive     Boolean  @default(true)
+  roleId       Int
+  role         Role     @relation(fields: [roleId], references: [id])
+  lastLoginAt  DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  customerProfile       CustomerProfile?
+  orders                Order[]
+  manufacturingRequests ManufacturingRequest[]
+  inventoryTransactions InventoryTransaction[]
+  orderStatusChanges    OrderStatusHistory[]
+  quotationsCreated     ManufacturingQuotation[]
+  productionAssigned    ProductionOrder[]        @relation("ProductionAssignee")
+  stageLogsUpdated      ProductionStageLog[]
+  qualityInspections    QualityInspection[]
+  deliveriesManaged     Delivery[]
+  notifications         Notification[]
+  auditLogs             AuditLog[]
+
+  @@index([roleId])
+}
+
+model CustomerProfile {
+  id              Int      @id @default(autoincrement())
+  userId          Int      @unique
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company         String?
+  shippingAddress String?
+  city            String?
+  country         String?
+  postalCode      String?
+  notes           String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+// ============================================================================
+// CATALOG, VARIANTS & WAREHOUSE INVENTORY
+// ============================================================================
+
+model Category {
+  id          Int       @id @default(autoincrement())
+  name        String    @unique
+  slug        String    @unique
+  description String?
+  imageUrl    String?
+  sortOrder   Int       @default(0)
+  isActive    Boolean   @default(true)
+  products    Product[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Product {
+  id               Int            @id @default(autoincrement())
+  skuPrefix        String         @unique
+  name             String
+  slug             String         @unique
+  description      String
+  categoryId       Int
+  category         Category       @relation(fields: [categoryId], references: [id])
+  material         String?
+  baseCostPrice    Decimal        @db.Decimal(10, 2)
+  baseSellingPrice Decimal        @db.Decimal(10, 2)
+  status           ProductStatus  @default(ACTIVE)
+  featured         Boolean        @default(false)
+  imageUrl         String?
+  specifications   Json?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  images           ProductImage[]
+  variants         ProductVariant[]
+  orderItems       OrderItem[]
+  productionOrders ProductionOrder[]
+
+  @@index([categoryId])
+  @@index([status])
+  @@index([featured])
+}
+
+model ProductImage {
+  id        Int      @id @default(autoincrement())
+  productId Int
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  altText   String?
+  sortOrder Int      @default(0)
+  isPrimary Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([productId])
+}
+
+model ProductVariant {
+  id           Int           @id @default(autoincrement())
+  productId    Int
+  product      Product       @relation(fields: [productId], references: [id], onDelete: Cascade)
+  sku          String        @unique
+  size         String
+  color        String
+  material     String?
+  costPrice    Decimal       @db.Decimal(10, 2)
+  sellingPrice Decimal       @db.Decimal(10, 2)
+  status       VariantStatus @default(ACTIVE)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  inventory    Inventory?
+  transactions InventoryTransaction[]
+  orderItems   OrderItem[]
+
+  @@unique([productId, size, color])
+  @@index([productId])
+  @@index([status])
+}
+
+model Warehouse {
+  id          Int         @id @default(autoincrement())
+  code        String      @unique
+  name        String
+  location    String
+  description String?
+  isActive    Boolean     @default(true)
+  inventories Inventory[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+model Inventory {
+  id            Int       @id @default(autoincrement())
+  variantId     Int       @unique
+  variant       ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  warehouseId   Int
+  warehouse     Warehouse @relation(fields: [warehouseId], references: [id])
+  locationCode  String    @default("A-01")
+  currentStock  Int       @default(0)
+  reservedStock Int       @default(0)
+  minStockLevel Int       @default(10)
+  maxStockLevel Int       @default(200)
+  updatedAt     DateTime  @updatedAt
+
+  transactions  InventoryTransaction[]
+
+  @@index([warehouseId])
+}
+
+model InventoryTransaction {
+  id               Int             @id @default(autoincrement())
+  inventoryId      Int
+  inventory        Inventory       @relation(fields: [inventoryId], references: [id], onDelete: Cascade)
+  variantId        Int
+  variant          ProductVariant  @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  type             InventoryTxType
+  quantityDelta    Int
+  previousStock    Int
+  newStock         Int
+  previousReserved Int
+  newReserved      Int
+  referenceType    String?
+  referenceId      String?
+  reason           String?
+  performedById    Int?
+  performedBy      User?           @relation(fields: [performedById], references: [id], onDelete: SetNull)
+  createdAt        DateTime        @default(now())
+
+  @@index([inventoryId])
+  @@index([variantId])
+  @@index([type])
+  @@index([createdAt])
+}
+
+// ============================================================================
+// FINISHED-PRODUCT ORDERS & PAYMENTS
+// ============================================================================
+
+model Order {
+  id              Int           @id @default(autoincrement())
+  orderNumber     String        @unique
+  customerId      Int
+  customer        User          @relation(fields: [customerId], references: [id])
+  status          OrderStatus   @default(PENDING)
+  paymentStatus   PaymentStatus @default(UNPAID)
+  paymentMethod   String        @default("INVOICE")
+  subtotal        Decimal       @db.Decimal(12, 2)
+  shippingCost    Decimal       @default(0) @db.Decimal(10, 2)
+  taxAmount       Decimal       @default(0) @db.Decimal(10, 2)
+  totalAmount     Decimal       @db.Decimal(12, 2)
+  shippingName    String
+  shippingEmail   String
+  shippingPhone   String
+  shippingAddress String
+  shippingCity    String?
+  shippingCountry String?
+  customerNotes   String?
+  internalNotes   String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  items              OrderItem[]
+  statusHistory      OrderStatusHistory[]
+  payments           Payment[]
+  qualityInspections QualityInspection[]
+  deliveries         Delivery[]
+
+  @@index([customerId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id          Int            @id @default(autoincrement())
+  orderId     Int
+  order       Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId   Int
+  product     Product        @relation(fields: [productId], references: [id])
+  variantId   Int
+  variant     ProductVariant @relation(fields: [variantId], references: [id])
+  productName String
+  variantSku  String
+  size        String
+  color       String
+  quantity    Int
+  unitPrice   Decimal        @db.Decimal(10, 2)
+  costPrice   Decimal        @db.Decimal(10, 2)
+  totalPrice  Decimal        @db.Decimal(12, 2)
+
+  @@index([orderId])
+  @@index([variantId])
+}
+
+model OrderStatusHistory {
+  id          Int          @id @default(autoincrement())
+  orderId     Int
+  order       Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  fromStatus  OrderStatus?
+  toStatus    OrderStatus
+  note        String?
+  changedById Int?
+  changedBy   User?        @relation(fields: [changedById], references: [id], onDelete: SetNull)
+  createdAt   DateTime     @default(now())
+
+  @@index([orderId])
+}
+
+model Payment {
+  id             Int           @id @default(autoincrement())
+  orderId        Int
+  order          Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  amount         Decimal       @db.Decimal(12, 2)
+  method         String
+  status         PaymentStatus @default(UNPAID)
+  transactionRef String?
+  paidAt         DateTime?
+  createdAt      DateTime      @default(now())
+
+  @@index([orderId])
+}
+
+// ============================================================================
+// CUSTOM MANUFACTURING REQUESTS & QUOTATIONS
+// ============================================================================
+
+model ManufacturingRequest {
+  id                    Int                        @id @default(autoincrement())
+  requestNumber         String                     @unique
+  customerId            Int
+  customer              User                       @relation(fields: [customerId], references: [id])
+  productType           String
+  designDescription     String
+  fabricPreference      String?
+  sizes                 String
+  colors                String
+  requestedQuantity     Int
+  specifications        String?
+  preferredDeliveryDate DateTime?
+  status                ManufacturingRequestStatus @default(SUBMITTED)
+  adminNotes            String?
+  customerNotes         String?
+  createdAt             DateTime                   @default(now())
+  updatedAt             DateTime                   @updatedAt
+
+  referenceImages  ManufacturingRequestImage[]
+  quotations       ManufacturingQuotation[]
+  productionOrders ProductionOrder[]
+
+  @@index([customerId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model ManufacturingRequestImage {
+  id           Int                  @id @default(autoincrement())
+  requestId    Int
+  request      ManufacturingRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  url          String
+  originalName String?
+  createdAt    DateTime             @default(now())
+
+  @@index([requestId])
+}
+
+model ManufacturingQuotation {
+  id                      Int                  @id @default(autoincrement())
+  requestId               Int
+  request                 ManufacturingRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  version                 Int                  @default(1)
+  unitCost                Decimal              @db.Decimal(10, 2)
+  totalEstimatedCost      Decimal              @db.Decimal(12, 2)
+  estimatedDays           Int
+  estimatedCompletionDate DateTime?
+  breakdownNotes          String?
+  validUntil              DateTime?
+  status                  QuotationStatus      @default(SENT)
+  createdById             Int?
+  createdBy               User?                @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  respondedAt             DateTime?
+  customerComment         String?
+  createdAt               DateTime             @default(now())
+
+  @@index([requestId])
+}
+
+// ============================================================================
+// PRODUCTION MANAGEMENT & MATERIALS
+// ============================================================================
+
+model ProductionOrder {
+  id                     Int                   @id @default(autoincrement())
+  productionNumber       String                @unique
+  manufacturingRequestId Int?
+  manufacturingRequest   ManufacturingRequest? @relation(fields: [manufacturingRequestId], references: [id], onDelete: SetNull)
+  productId              Int?
+  product                Product?              @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productName            String
+  targetQuantity         Int
+  completedQuantity      Int                   @default(0)
+  currentStage           ProductionStage       @default(PLANNING)
+  priority               ProductionPriority    @default(NORMAL)
+  status                 ProductionStatus      @default(SCHEDULED)
+  startDate              DateTime?
+  plannedEndDate         DateTime?
+  actualEndDate          DateTime?
+  estimatedCost          Decimal?              @db.Decimal(12, 2)
+  actualCost             Decimal?              @db.Decimal(12, 2)
+  notes                  String?
+  assignedToId           Int?
+  assignedTo             User?                 @relation("ProductionAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  createdAt              DateTime              @default(now())
+  updatedAt              DateTime              @updatedAt
+
+  stageLogs          ProductionStageLog[]
+  materials          MaterialRecord[]
+  qualityInspections QualityInspection[]
+  deliveries         Delivery[]
+
+  @@index([manufacturingRequestId])
+  @@index([status])
+  @@index([currentStage])
+}
+
+model ProductionStageLog {
+  id                Int             @id @default(autoincrement())
+  productionOrderId Int
+  productionOrder   ProductionOrder @relation(fields: [productionOrderId], references: [id], onDelete: Cascade)
+  stage             ProductionStage
+  status            StageStatus     @default(PENDING)
+  startedAt         DateTime?
+  completedAt       DateTime?
+  notes             String?
+  updatedById       Int?
+  updatedBy         User?           @relation(fields: [updatedById], references: [id], onDelete: SetNull)
+  createdAt         DateTime        @default(now())
+
+  @@index([productionOrderId])
+}
+
+model MaterialRecord {
+  id                Int             @id @default(autoincrement())
+  productionOrderId Int
+  productionOrder   ProductionOrder @relation(fields: [productionOrderId], references: [id], onDelete: Cascade)
+  materialName      String
+  unit              String          @default("meters")
+  requiredQty       Decimal         @db.Decimal(10, 2)
+  consumedQty       Decimal         @default(0) @db.Decimal(10, 2)
+  unitCost          Decimal?        @db.Decimal(10, 2)
+  supplier          String?
+  notes             String?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  @@index([productionOrderId])
+}
+
+// ============================================================================
+// QUALITY CONTROL
+// ============================================================================
+
+model QualityInspection {
+  id                Int               @id @default(autoincrement())
+  inspectionNumber  String            @unique
+  productionOrderId Int?
+  productionOrder   ProductionOrder?  @relation(fields: [productionOrderId], references: [id], onDelete: SetNull)
+  orderId           Int?
+  order             Order?            @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  batchCode         String
+  productName       String
+  inspectedQuantity Int
+  passedQuantity    Int
+  defectQuantity    Int               @default(0)
+  defectType        String?
+  outcome           InspectionOutcome
+  reworkStatus      ReworkStatus      @default(NONE)
+  inspectorId       Int?
+  inspector         User?             @relation(fields: [inspectorId], references: [id], onDelete: SetNull)
+  inspectionDate    DateTime          @default(now())
+  notes             String?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  @@index([productionOrderId])
+  @@index([orderId])
+  @@index([outcome])
+}
+
+// ============================================================================
+// DELIVERY MANAGEMENT
+// ============================================================================
+
+model Delivery {
+  id                    Int              @id @default(autoincrement())
+  deliveryNumber        String           @unique
+  orderId               Int?
+  order                 Order?           @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  productionOrderId     Int?
+  productionOrder       ProductionOrder? @relation(fields: [productionOrderId], references: [id], onDelete: SetNull)
+  recipientName         String
+  recipientPhone        String
+  shippingAddress       String
+  deliveryMethod        String           @default("Standard Courier")
+  carrier               String?
+  trackingNumber        String?
+  status                DeliveryStatus   @default(PENDING)
+  dispatchDate          DateTime?
+  estimatedDeliveryDate DateTime?
+  actualDeliveryDate    DateTime?
+  failureReason         String?
+  notes                 String?
+  managedById           Int?
+  managedBy             User?            @relation(fields: [managedById], references: [id], onDelete: SetNull)
+  createdAt             DateTime         @default(now())
+  updatedAt             DateTime         @updatedAt
+
+  @@index([orderId])
+  @@index([productionOrderId])
+  @@index([status])
+}
+
+// ============================================================================
+// NOTIFICATIONS, MESSAGES, CONTENT, SETTINGS & AUDIT
+// ============================================================================
+
+model Notification {
+  id          Int                  @id @default(autoincrement())
+  type        String
+  severity    NotificationSeverity @default(INFO)
+  title       String
+  message     String
+  entityType  String?
+  entityId    String?
+  dedupKey    String?
+  recipientId Int?
+  recipient   User?                @relation(fields: [recipientId], references: [id], onDelete: Cascade)
+  targetRole  RoleCode?
+  isRead      Boolean              @default(false)
+  isResolved  Boolean              @default(false)
+  createdAt   DateTime             @default(now())
+  resolvedAt  DateTime?
+
+  @@index([recipientId])
+  @@index([isRead])
+  @@index([dedupKey, isResolved])
+}
+
+model Message {
+  id         Int       @id @default(autoincrement())
+  name       String
+  email      String
+  phone      String?
+  company    String?
+  service    String?
+  message    String
+  type       String    @default("CONTACT")
+  isRead     Boolean   @default(false)
+  adminReply String?
+  repliedAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([isRead])
+  @@index([createdAt])
+}
+
+model ServiceItem {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String
+  iconKey     String   @default("industry")
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model BlogPost {
+  id          Int       @id @default(autoincrement())
+  title       String
+  slug        String    @unique
+  category    String
+  excerpt     String
+  content     String
+  imageUrl    String?
+  authorName  String    @default("Z7 Editorial Team")
+  published   Boolean   @default(true)
+  publishedAt DateTime  @default(now())
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([published])
+}
+
+model WebsiteSetting {
+  id        Int      @id @default(autoincrement())
+  key       String   @unique
+  value     String
+  group     String   @default("general")
+  updatedAt DateTime @updatedAt
+}
+
+model AuditLog {
+  id         Int      @id @default(autoincrement())
+  userId     Int?
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action     String
+  entityType String
+  entityId   String?
+  details    Json?
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}

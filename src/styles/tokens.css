@@ -1,0 +1,65 @@
+/* ==========================================================================
+   Z7 CLOTHES FACTORY — UNIFIED DESIGN SYSTEM TOKENS
+   ========================================================================== */
+:root {
+  /* Brand & Surface Palette */
+  --z7-bg: #FAF9F6;
+  --z7-surface: #FFFFFF;
+  --z7-surface-muted: #F4F2EE;
+  --z7-dark: #1A0303;
+  --z7-primary: #520C0B;
+  --z7-primary-hover: #3D0907;
+  --z7-secondary: #9A5A4D;
+  --z7-accent: #C6AEA2;
+  --z7-border: rgba(26, 3, 3, 0.09);
+
+  /* Semantic Status Tokens */
+  --z7-success-bg: #DCFCE7;
+  --z7-success-fg: #166534;
+  --z7-warning-bg: #FEF3C7;
+  --z7-warning-fg: #92400E;
+  --z7-danger-bg: #FEE2E2;
+  --z7-danger-fg: #991B1B;
+  --z7-info-bg: #DBEAFE;
+  --z7-info-fg: #1E40AF;
+  --z7-neutral-bg: #F3F4F6;
+  --z7-neutral-fg: #374151;
+
+  /* Typography Scale */
+  --z7-text-xs: 0.72rem;
+  --z7-text-sm: 0.84rem;
+  --z7-text-base: 0.95rem;
+  --z7-text-lg: 1.125rem;
+  --z7-text-xl: 1.35rem;
+  --z7-text-2xl: 1.75rem;
+
+  /* Spacing & Radii */
+  --z7-radius-sm: 4px;
+  --z7-radius-md: 8px;
+  --z7-radius-lg: 12px;
+
+  /* Elevation */
+  --z7-shadow-sm: 0 2px 8px rgba(26, 3, 3, 0.05);
+  --z7-shadow-md: 0 8px 24px rgba(26, 3, 3, 0.09);
+  --z7-shadow-lg: 0 20px 50px rgba(26, 3, 3, 0.22);
+}
+
+/* Accessible keyboard focus indicator */
+:focus-visible {
+  outline: 2px solid var(--z7-primary);
+  outline-offset: 2px;
+}
+
+.z7-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: var(--z7-radius-sm);
+  font-family: var(--font-sans);
+  font-size: var(--z7-text-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}

@@ -1,0 +1,7 @@
+# Local Wrangler development secrets (copy to .dev.vars — NEVER commit .dev.vars)
+NODE_ENV=development
+COOKIE_SECURE=false
+USE_NEON_ADAPTER=true
+DATABASE_URL="postgresql://USER:PASSWORD@ep-your-project-pooler.region.aws.neon.tech/neondb?sslmode=require"
+JWT_SECRET="replace-with-a-strong-random-32-char-secret"
+CORS_ORIGIN="http://localhost:8787"

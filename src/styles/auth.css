@@ -1,0 +1,815 @@
+/* ============================================================
+   TIRAZ — Luxury Editorial Split-Screen Authentication System
+   Palette: Deep Burgundy (#5A0F14), Chocolate Espresso (#1C0709),
+            Antique Gold (#C8A26A / #DFC08E), Warm Ivory (#F5EFE6)
+   ============================================================ */
+
+@keyframes tirazFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes tirazSlideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes tirazFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tirazAlertIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tirazThreadDrift {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-10px, 8px, 0);
+  }
+}
+
+@keyframes tirazSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.tiraz-auth-shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(420px, 50%) 1fr;
+  background-color: #f5efe6;
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  animation: tirazFadeIn 0.45s ease-out both;
+}
+
+/* ---------- Left Panel: Deep Burgundy / Chocolate Luxury Atelier ---------- */
+.tiraz-auth-brand-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 2.5rem 3rem 2rem;
+  color: #faf5ee;
+  background:
+    radial-gradient(circle at 18% 14%, rgba(126, 22, 29, 0.42) 0%, transparent 48%),
+    radial-gradient(circle at 82% 84%, rgba(110, 18, 25, 0.34) 0%, transparent 50%),
+    linear-gradient(155deg, #2b0c10 0%, #1d0709 52%, #130406 100%);
+  overflow: hidden;
+  animation: tirazSlideInLeft 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.tiraz-auth-brand-panel.staff-variant {
+  background:
+    radial-gradient(circle at 20% 15%, rgba(105, 20, 26, 0.38) 0%, transparent 50%),
+    radial-gradient(circle at 85% 85%, rgba(56, 24, 28, 0.42) 0%, transparent 52%),
+    linear-gradient(155deg, #23090c 0%, #160507 55%, #0f0305 100%);
+}
+
+/* Subtle tailoring textile backdrop photo blended seamlessly on the right edge */
+.tiraz-auth-backdrop-photo {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: right center;
+  opacity: 0.24;
+  mix-blend-mode: luminosity;
+  filter: sepia(0.32) contrast(1.06) brightness(0.75);
+  mask-image: linear-gradient(90deg, transparent 15%, rgba(0, 0, 0, 0.55) 55%, rgba(0, 0, 0, 0.95) 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 15%, rgba(0, 0, 0, 0.55) 55%, rgba(0, 0, 0, 0.95) 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Subtle crimson-gold stitched threads */
+.tiraz-auth-brand-pattern {
+  position: absolute;
+  inset: -12px;
+  width: calc(100% + 24px);
+  height: calc(100% + 24px);
+  pointer-events: none;
+  opacity: 0.45;
+  z-index: 0;
+  animation: tirazThreadDrift 20s ease-in-out infinite alternate;
+}
+
+.tiraz-auth-brand-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1.55rem;
+}
+
+.tiraz-auth-logo-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.tiraz-auth-logo-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.tiraz-auth-logo {
+  height: 74px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+  filter: brightness(1.95) contrast(1.08) saturate(1.12) drop-shadow(0 2px 16px rgba(255, 218, 185, 0.2));
+  transition: transform 0.25s ease;
+}
+
+.tiraz-auth-logo:hover {
+  transform: translateY(-1px);
+}
+
+.tiraz-auth-gold-rule {
+  width: 130px;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(214, 178, 122, 0.85), rgba(214, 178, 122, 0));
+}
+
+.tiraz-auth-portal-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #ebd1a7;
+  background: rgba(200, 162, 106, 0.1);
+  border: 1px solid rgba(200, 162, 106, 0.32);
+}
+
+.tiraz-auth-headline {
+  font-family: var(--font-serif, 'Playfair Display', Georgia, serif);
+  font-size: clamp(1.85rem, 2.75vw, 2.55rem);
+  font-weight: 600;
+  line-height: 1.16;
+  letter-spacing: -0.01em;
+  color: #faf5ee;
+  margin: 0 0 0.75rem;
+}
+
+.tiraz-auth-headline-accent {
+  display: block;
+  font-style: italic;
+  font-weight: 500;
+  color: #dfc08e;
+}
+
+.tiraz-auth-lead {
+  font-family: var(--font-body);
+  font-size: 0.94rem;
+  line-height: 1.62;
+  color: rgba(246, 237, 226, 0.82);
+  margin: 0;
+  max-width: 465px;
+}
+
+/* ---------- 4 Feature Cards (Frosted Burgundy-Espresso + Gold Accents) ---------- */
+.tiraz-auth-features {
+  display: flex;
+  flex-direction: column;
+  gap: 0.72rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tiraz-auth-feature-item {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.78rem 1rem;
+  border-radius: 10px;
+  background: rgba(26, 7, 10, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(200, 162, 106, 0.22);
+  transition: transform 0.22s ease, border-color 0.22s ease, background-color 0.22s ease;
+  animation: tirazFadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.tiraz-auth-feature-item:nth-child(1) { animation-delay: 0.08s; }
+.tiraz-auth-feature-item:nth-child(2) { animation-delay: 0.15s; }
+.tiraz-auth-feature-item:nth-child(3) { animation-delay: 0.22s; }
+.tiraz-auth-feature-item:nth-child(4) { animation-delay: 0.29s; }
+
+.tiraz-auth-feature-item:hover {
+  transform: translateX(4px);
+  background: rgba(42, 11, 16, 0.84);
+  border-color: rgba(223, 192, 142, 0.45);
+}
+
+.tiraz-auth-feature-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(145deg, rgba(105, 19, 27, 0.85), rgba(66, 10, 15, 0.9));
+  border: 1px solid rgba(214, 178, 122, 0.34);
+  color: #ebd1a7;
+}
+
+.tiraz-auth-feature-title {
+  font-family: var(--font-sans);
+  font-size: 0.87rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0 0 0.12rem;
+}
+
+.tiraz-auth-feature-desc {
+  font-family: var(--font-body);
+  font-size: 0.79rem;
+  line-height: 1.42;
+  color: rgba(242, 232, 219, 0.74);
+  margin: 0;
+}
+
+/* ---------- Bottom Capability Strip ---------- */
+.tiraz-auth-capability-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 0.78rem 0.65rem;
+  border-radius: 10px;
+  background: rgba(22, 6, 8, 0.68);
+  border: 1px solid rgba(200, 162, 106, 0.22);
+  animation: tirazFadeUp 0.5s ease-out 0.34s both;
+}
+
+.tiraz-auth-capability-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0 0.55rem;
+  color: #f6ede2;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.tiraz-auth-capability-item + .tiraz-auth-capability-item {
+  border-left: 1px solid rgba(200, 162, 106, 0.22);
+}
+
+.tiraz-auth-capability-icon {
+  color: #dfc08e;
+  flex-shrink: 0;
+}
+
+.tiraz-auth-brand-footer {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding-top: 1.25rem;
+  margin-top: 1.25rem;
+  border-top: 1px solid rgba(200, 162, 106, 0.18);
+}
+
+.tiraz-auth-back-link,
+.tiraz-auth-switch-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: rgba(246, 237, 226, 0.86);
+  text-decoration: none;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.tiraz-auth-back-link:hover,
+.tiraz-auth-switch-link:hover {
+  color: #ebd1a7;
+}
+
+.tiraz-auth-back-link:hover {
+  transform: translateX(-2px);
+}
+
+.tiraz-auth-switch-link:hover {
+  transform: translateX(2px);
+}
+
+/* ---------- Right Panel: Warm Ivory Silk Background & Gold-Bordered Card ---------- */
+.tiraz-auth-form-panel {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2.5rem 2rem;
+  background:
+    radial-gradient(ellipse at 94% 18%, rgba(255, 252, 247, 0.92) 0%, transparent 52%),
+    radial-gradient(ellipse at 12% 88%, rgba(220, 203, 181, 0.45) 0%, transparent 55%),
+    linear-gradient(135deg, #f7f2ea 0%, #f1e9dd 100%);
+}
+
+.tiraz-auth-card {
+  width: 100%;
+  max-width: 472px;
+  background: #fcf9f4;
+  border: 1px solid rgba(196, 162, 110, 0.5);
+  border-radius: 14px;
+  padding: 2.25rem 2.25rem 2rem;
+  box-shadow:
+    0 22px 54px rgba(43, 12, 16, 0.08),
+    0 2px 10px rgba(43, 12, 16, 0.04);
+  animation: tirazFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+}
+
+.tiraz-auth-eyebrow-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.55rem;
+}
+
+.tiraz-auth-form-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #5a0f14;
+  white-space: nowrap;
+}
+
+.tiraz-auth-eyebrow-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(196, 162, 110, 0.55), rgba(196, 162, 110, 0.1));
+}
+
+.tiraz-auth-form-title {
+  font-family: var(--font-serif, 'Playfair Display', Georgia, serif);
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: #2b0a0d;
+  margin: 0 0 0.4rem;
+  line-height: 1.15;
+}
+
+.tiraz-auth-form-subtitle {
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #5c4b47;
+  margin: 0 0 1.5rem;
+}
+
+.tiraz-auth-label {
+  display: block;
+  font-size: 0.71rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: #3d2c29;
+  margin-bottom: 0.42rem;
+}
+
+.tiraz-auth-input-wrap {
+  position: relative;
+}
+
+.tiraz-auth-input-icon {
+  position: absolute;
+  left: 0.92rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #8c7a74;
+  pointer-events: none;
+  transition: color 0.2s ease;
+}
+
+.tiraz-auth-input-wrap:focus-within .tiraz-auth-input-icon {
+  color: #5a0f14;
+}
+
+.tiraz-auth-input {
+  width: 100%;
+  padding: 0.8rem 2.75rem 0.8rem 2.6rem;
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  color: #261614;
+  background-color: #f6f1ea;
+  border: 1px solid #d9cec0;
+  border-radius: 8px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.tiraz-auth-input::placeholder {
+  color: #9c8c84;
+}
+
+.tiraz-auth-input:focus {
+  background-color: #ffffff;
+  border-color: #6b141a;
+  box-shadow: 0 0 0 3px rgba(90, 15, 20, 0.12);
+}
+
+.tiraz-auth-eye-btn {
+  position: absolute;
+  right: 0.72rem;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: #7c6b65;
+  padding: 0.28rem;
+  border-radius: 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.18s ease, background-color 0.18s ease, transform 0.18s ease;
+}
+
+.tiraz-auth-eye-btn:hover {
+  color: #5a0f14;
+  background-color: rgba(90, 15, 20, 0.06);
+}
+
+.tiraz-auth-eye-btn:active {
+  transform: translateY(-50%) scale(0.92);
+}
+
+.tiraz-auth-submit-btn {
+  width: 100%;
+  padding: 0.9rem 1.25rem;
+  border: none;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #651218 0%, #4e0c11 100%);
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(82, 12, 17, 0.22);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.tiraz-auth-submit-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 26px rgba(82, 12, 17, 0.3);
+  filter: brightness(1.06);
+}
+
+.tiraz-auth-submit-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.tiraz-auth-submit-btn:disabled {
+  opacity: 0.72;
+  cursor: not-allowed;
+}
+
+.tiraz-auth-submit-btn.staff-btn {
+  background: linear-gradient(180deg, #3c0c10 0%, #240608 100%);
+  box-shadow: 0 8px 20px rgba(36, 6, 8, 0.26);
+}
+
+.tiraz-auth-spinner {
+  width: 15px;
+  height: 15px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: tirazSpin 0.65s linear infinite;
+}
+
+.tiraz-auth-spinner.dark-spinner {
+  border-color: rgba(90, 15, 20, 0.25);
+  border-top-color: #5a0f14;
+}
+
+.tiraz-auth-error {
+  padding: 0.72rem 0.92rem;
+  border-radius: 8px;
+  background-color: #fdf2f2;
+  border: 1px solid #f5c2c7;
+  color: #842029;
+  font-size: 0.84rem;
+  margin-bottom: 1.15rem;
+  animation: tirazAlertIn 0.25s ease-out both;
+}
+
+.tiraz-auth-secondary-row {
+  text-align: center;
+  margin-top: 1rem;
+  font-size: 0.85rem;
+  color: #5c4b47;
+}
+
+.tiraz-auth-inline-link {
+  font-weight: 700;
+  color: #5a0f14;
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.tiraz-auth-inline-link:hover {
+  color: #3a080b;
+  border-bottom-color: #5a0f14;
+}
+
+/* ---------- Portfolio Demo Card ---------- */
+.tiraz-demo-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin: 1.35rem 0 1rem;
+  color: #7c6758;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.tiraz-demo-divider::before,
+.tiraz-demo-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(196, 162, 110, 0.15), rgba(196, 162, 110, 0.55), rgba(196, 162, 110, 0.15));
+}
+
+.tiraz-demo-card {
+  border-radius: 10px;
+  padding: 1rem 1.05rem;
+  background: linear-gradient(180deg, #faf6ef 0%, #f4ede2 100%);
+  border: 1px solid rgba(196, 162, 110, 0.42);
+  border-left: 3.5px solid #5a0f14;
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.tiraz-demo-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(43, 12, 16, 0.08);
+  border-color: rgba(196, 162, 110, 0.72);
+}
+
+.tiraz-demo-card.staff-demo {
+  border-left-color: #2b0a0d;
+}
+
+.tiraz-demo-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.42rem;
+}
+
+.tiraz-demo-card-title {
+  font-size: 0.87rem;
+  font-weight: 700;
+  color: #2b0a0d;
+}
+
+.tiraz-demo-badge {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  padding: 0.22rem 0.6rem;
+  border-radius: 999px;
+  background-color: #f4dedb;
+  color: #6b141a;
+  border: 1px solid rgba(107, 20, 26, 0.22);
+}
+
+.tiraz-demo-badge.staff-badge {
+  background-color: #f6e7c6;
+  color: #6e4b10;
+  border-color: rgba(180, 130, 45, 0.38);
+}
+
+.tiraz-demo-desc {
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: #5c4b47;
+  margin: 0 0 0.85rem;
+}
+
+.tiraz-demo-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.tiraz-demo-primary-btn {
+  flex: 1;
+  min-width: 170px;
+  padding: 0.62rem 0.95rem;
+  border-radius: 7px;
+  border: 1px solid #5a0f14;
+  background-color: #ffffff;
+  color: #5a0f14;
+  font-size: 0.79rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.18s ease;
+}
+
+.tiraz-demo-primary-btn:hover:not(:disabled) {
+  background-color: #5a0f14;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.tiraz-demo-primary-btn.staff-demo-btn {
+  border-color: #2b0a0d;
+  color: #2b0a0d;
+}
+
+.tiraz-demo-primary-btn.staff-demo-btn:hover:not(:disabled) {
+  background-color: #2b0a0d;
+  color: #ffffff;
+}
+
+.tiraz-demo-primary-btn:disabled {
+  opacity: 0.68;
+  cursor: not-allowed;
+}
+
+.tiraz-demo-hub-link {
+  font-size: 0.77rem;
+  font-weight: 600;
+  color: #4f3e39;
+  text-decoration: none;
+  padding: 0.6rem 0.85rem;
+  border-radius: 7px;
+  border: 1px solid #d7cbbd;
+  background-color: #ffffff;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+
+.tiraz-demo-hub-link:hover {
+  border-color: #5a0f14;
+  color: #5a0f14;
+  background-color: #fcf9f4;
+}
+
+/* ---------- Responsive Breakpoints ---------- */
+@media (max-width: 1024px) {
+  .tiraz-auth-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .tiraz-auth-brand-panel {
+    padding: 2rem 1.75rem 1.75rem;
+  }
+
+  .tiraz-auth-features {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .tiraz-auth-form-panel {
+    padding: 2.25rem 1.5rem 3rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .tiraz-auth-brand-panel {
+    padding: 1.5rem 1.15rem 1.35rem;
+  }
+
+  .tiraz-auth-brand-inner {
+    gap: 1.15rem;
+  }
+
+  .tiraz-auth-logo {
+    height: 46px;
+  }
+
+  .tiraz-auth-features {
+    grid-template-columns: 1fr;
+    gap: 0.6rem;
+  }
+
+  .tiraz-auth-capability-strip {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+
+  .tiraz-auth-capability-item {
+    justify-content: flex-start;
+    padding: 0.25rem 0.5rem;
+  }
+
+  .tiraz-auth-capability-item + .tiraz-auth-capability-item {
+    border-left: none;
+    border-top: 1px solid rgba(200, 162, 106, 0.16);
+    padding-top: 0.5rem;
+  }
+
+  .tiraz-auth-form-panel {
+    padding: 1.5rem 1rem 2.25rem;
+  }
+
+  .tiraz-auth-card {
+    padding: 1.65rem 1.25rem 1.45rem;
+  }
+
+  .tiraz-auth-form-title {
+    font-size: 1.65rem;
+  }
+
+  .tiraz-demo-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .tiraz-demo-hub-link {
+    text-align: center;
+  }
+}
+
+/* ---------- Accessibility: Respect Reduced Motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .tiraz-auth-shell,
+  .tiraz-auth-brand-panel,
+  .tiraz-auth-brand-pattern,
+  .tiraz-auth-feature-item,
+  .tiraz-auth-capability-strip,
+  .tiraz-auth-card,
+  .tiraz-auth-error {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .tiraz-auth-feature-item:hover,
+  .tiraz-demo-card:hover,
+  .tiraz-auth-submit-btn:hover:not(:disabled),
+  .tiraz-demo-primary-btn:hover:not(:disabled) {
+    transform: none !important;
+  }
+}
